@@ -1,4 +1,4 @@
-/* V3 — Steam Editorial: page behaviour.
+/* HVERA: page behaviour.
    Built on okno.js: everything that depends on the window (scroll scenes, split text, entrances, the depth pin) is made
    in build() inside one gsap.context and undone by clear(), so after any change of the window the page is built again in
    the same place, without a reload and without replaying the entrances (their durations go through HV.dur).
@@ -60,7 +60,7 @@ HV.ready(({ gsap, ScrollTrigger, ease, $$, data, reduce }) => {
       .from($$('.menu__links li', layer), { yPercent: 30, opacity: 0, duration: 0.6, stagger: 0.04, ease }, '-=0.3'),
   });
 
-  /* hero entrance: pure CSS from the first paint (v3.live.css, title lines wrapped by site.js), so it needs no script
+  /* hero entrance: pure CSS from the first paint (the CSS in index.html, title lines wrapped in the HTML), so it needs no script
      and a rebuild never replays it */
   let ctx = null;
 
@@ -122,7 +122,7 @@ HV.ready(({ gsap, ScrollTrigger, ease, $$, data, reduce }) => {
             desc.textContent = L[i].d;
           }
         };
-        // pinned on every window; on landscape phones and very low windows v3.live.css gives the scene a layout that fits
+        // pinned on every window; on landscape phones and very low windows the CSS in index.html gives the scene a layout that fits
         HV.pin(sec, 3, update);
         update(0);
       }

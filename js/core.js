@@ -1,8 +1,8 @@
 /* =====================================================================
-   HVERA — shared runtime (all three versions)
-   Lenis smooth scroll → ScrollTrigger, SplitText reveals, counters, parallax,
+   HVERA — shared effects
+   Lenis smooth scroll → ScrollTrigger, SplitText reveals, counters,
    hover-state classes (the same .is-hover / .is-h states drawn in the Figma design system),
-   pins, menu and loader timelines. Version scripts call HV.ready(fn).
+   pins and the menu. main.js calls HV.ready(fn).
    ===================================================================== */
 (function () {
   const { gsap, ScrollTrigger, SplitText, CustomEase, Lenis } = window;
@@ -47,12 +47,12 @@
     SplitText.create(el, {
       type: 'lines', mask: 'lines', linesClass: 'ln', autoSplit: !window.Okno,
       onSplit: (self) => gsap.from(self.lines, {
-        yPercent: 130, duration: HV.dur(1.2), stagger: HV.dur(0.08), ease, delay: HV.dur(opts.delay || 0), // mask has room for descenders (base.css)
+        yPercent: 130, duration: HV.dur(1.2), stagger: HV.dur(0.08), ease, delay: HV.dur(opts.delay || 0), // mask has room for descenders (.ln-mask in index.html)
         scrollTrigger: opts.trigger === false ? undefined : { trigger: el, start: 'top 88%', once: true },
       }),
     });
   });
-  // lead paragraphs: each character goes .2 → 1 opacity, scrubbed (cominvi pattern)
+  // lead paragraphs: each character goes .2 → 1 opacity, scrubbed
   HV.chars = (sel) => $$(sel).forEach((el) => {
     if (reduce) return;
     // aria 'hidden': the split chars are hidden from screen readers and a plain copy of the text is read instead
@@ -78,11 +78,6 @@
     out();
     gsap.to(o, { v: target, duration: HV.dur(1.6), ease: 'power2.out', onUpdate: out, scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
   });
-  // images settle from 1.15 to 1 while their frame crosses the screen
-  HV.parallax = (sel, from = 1.15) => $$(sel).forEach((img) => {
-    if (reduce) return;
-    gsap.fromTo(img, { scale: from }, { scale: 1, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
-  });
   HV.fadeUp = (sel, opts = {}) => $$(sel).forEach((el) => {
     if (reduce) return;
     gsap.from(el.children.length && opts.children ? el.children : el, { y: opts.y || 40, opacity: 0, duration: HV.dur(1), stagger: HV.dur(0.08), ease, scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
@@ -95,20 +90,6 @@
       const t = target ? el.querySelector(target) || el : el;
       el.addEventListener('pointerenter', () => t.classList.add(cls));
       el.addEventListener('pointerleave', () => t.classList.remove(cls));
-    });
-  };
-  // layout-changing hover (button arrow moves to the other side): toggle the class, then FLIP the children
-  HV.flipHover = (sel, cls = 'is-h') => {
-    if (!canHover) return;
-    $$(sel).forEach((el) => {
-      const kids = [...el.children];
-      const flip = (on) => {
-        const before = kids.map((k) => k.getBoundingClientRect().left);
-        el.classList.toggle(cls, on);
-        kids.forEach((k, i) => gsap.fromTo(k, { x: before[i] - k.getBoundingClientRect().left }, { x: 0, duration: 0.5, ease }));
-      };
-      el.addEventListener('pointerenter', () => flip(true));
-      el.addEventListener('pointerleave', () => flip(false));
     });
   };
 
@@ -139,7 +120,7 @@
     HV.closeMenu = () => open && set(false);
   };
 
-  // nav labels → sections: data-go="about" when the template sets it, else the label itself (About, Services …)
+  // nav labels → sections: data-go="about" when the HTML sets it, else the label itself (About, Services …)
   HV.linkNav = (sel) => $$(sel).forEach((el) => {
     const key = el.dataset.go || el.textContent.trim().toLowerCase().replace(/^\[\d+\]\s*/, '');
     const vp = document.querySelector(`main .vp[data-sec="${key === 'home' ? 'hero' : key}"]`);
@@ -150,18 +131,6 @@
     el.addEventListener('click', go);
     el.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), go()));
   });
-
-  /* ---------- loader → intro ---------- */
-  HV.loader = (intro) => {
-    const el = document.querySelector('.loader');
-    if (!el || reduce) { el && el.remove(); intro && intro(); return; }
-    lenis && lenis.stop();
-    gsap.timeline({ onComplete: () => { el.remove(); lenis && lenis.start(); } })
-      .from(el.querySelector('svg'), { scale: 0.6, opacity: 0, duration: 0.6, ease })
-      .to(el.querySelector('svg'), { opacity: 0, duration: 0.3 }, '+=0.25')
-      .to(el, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease }, '-=0.1')
-      .add(() => intro && intro(), '-=0.7');
-  };
 
   HV.ready = (fn) => {
     const go = () => { fn(HV); ScrollTrigger.refresh(); };
