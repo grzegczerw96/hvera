@@ -2,7 +2,7 @@
 
 Strona koncepcyjna fikcyjnej islandzkiej firmy geotermalnej (poszukiwania, odwierty do 5 km, elektrownie, sieci ciepłownicze; Reykjavík, od 1998). Jedna długa strona w rozdziałach I–VII, z ruchem sterowanym przewijaniem, działająca od telefonu do szerokiego ekranu.
 
-Strona: https://grzegczerw96.github.io/hvera-steam-editorial/
+Strona: https://grzegczerw96.github.io/hvera/
 
 - HTML + CSS + GSAP 3.13 (ScrollTrigger, SplitText, CustomEase) + Lenis, bez frameworka i bez buildu.
 - Jednostka `u` liczona z szerokości i wysokości okna naraz, z granicami: `u = clamp(min, min(100vw / dw, 100svh / dh), max)`. Ramki odniesienia: desktop 1440×900, tablet 834×1080, telefon 390×660. Progi to container queries.
